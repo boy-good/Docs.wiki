@@ -34,12 +34,12 @@
 
 | 关键字           | 值（16进制） | 描述                                                         |
 | ---------------- | ------------ | ------------------------------------------------------------ |
-| OP_SHA256        | 0xa8         | 返回栈顶项 SHA256 哈希值                                     |
-| OP_SHA3          | 0xaa         | 使用SHA3算法散列栈顶元素并将其代替                           |
-| OP_HASH160       | 0xab         | 栈顶的输入散列两次，先用SHA-256，再用RIPEMD-160              |
-| OP_CHECKSIG      | 0xac         | 交易所用的签名必须是哈希值和公钥的有效签名，如果为真，则返回1 |
-| OP_CHECKMULTISIG | 0xad         | 对于每个签名和公钥对，OP_CHECKSIG都会被执行。所有的签名要与公钥匹配，如果所有签名都有效，则输出 1 ，否则返回 0 |
-| OP_TXSIGHASH     | 0xae         | 计算当前对象对应的事务签名哈希，等于  SHA3-256(entryID \|\| txID) |
+| OP_SHA256        | 0xa8         | 返回输入项的sha256哈希值                                     |
+| OP_SHA3          | 0xaa         | 返回输入项的sha3哈希值                           |
+| OP_HASH160       | 0xab         | 返回输入项的Ripemd160哈希值              |
+| OP_CHECKSIG      | 0xac         | 验证交易签名是否正确，如果验证成功则返回true，否则返回false |
+| OP_CHECKMULTISIG | 0xad         | 依次验证每个签名和公钥对是否正确，如果所有的签名和公钥对都验证成功则返回true，否则返回false |
+| OP_TXSIGHASH     | 0xae         | 返回交易签名哈希，即虚拟机中context的TxSigHash |
 
 # VM检查操作码
 
@@ -47,36 +47,36 @@
 
 | 关键字         | 值（16进制） | 描述                                                         |
 | -------------- | ------------ | ------------------------------------------------------------ |
-| OP_CHECKOUTPUT | 0xc1         | 从数据堆栈中弹出六项进行检查：index，data，amount，assetid，version，prog |
-| OP_ASSET       | 0xc2         | 检查输出资产，有三种情况：（1）如果输出对象是有Issuance1则推送value.AssetID;（2）如果是Spend1，则推送SpentOutput.Source.Value.AssetID;（3）如果是Nonce，则验证AnchoredEntry字段是否有Issuance1，有则推送value.AssetID。【注：如果都不是Nonce，Issuance1或Spend1则执行失败】 |
-| OP_AMOUNT      | 0xc3         | 检查输入额度，也有三种情况：（1）如果输出对象是有Issuance1则推送 value.Amount alue. Value.Amount ;（2）如果是Spend1，则推送SpentOutput.Source.Value.Amount;（3）如果是Nonce，则验证AnchoredEntry字段是否有Issuance1，有则推送value.Amount。【注：如果都不是Nonce，Issuance1或Spend1则执行失败】 |
-| OP_PROGRAM     | 0xc4         | 根据当前输入对象的类型和上下文推送程序，包含：               |
-| OP_INDEX       | 0xc9         | 将当前输入对象的ValueDestination.position推送到数据堆栈      |
-| OP_ENTRYID     | 0xca         | 在数据堆栈中推送当前输入对象的ID                             |
-| OP_OUTPUTID    | 0xcb         | 把已消费过的输出ID推送到数据堆栈                             |
-| OP_BLOCKHEIGHT | 0xcd         | 从数据堆栈上推送块高                                         |
+| OP_CHECKOUTPUT | 0xc1         | 从数据堆栈中弹出5项进行检查：prog，version，assetid，amount，index |
+| OP_ASSET       | 0xc2         | 这条指令已经删掉了Nonce类型）返回资产ID（assetid），即虚拟机中context的AssetID。校验context的资产ID，主要有两种情况：1）如果第一个action对象是Issuance，则直接推送value.AssetID;2）如果第一个action对象是Spend，则推送SpentOutput.Source.Value.AssetID |
+| OP_AMOUNT      | 0xc3         | 这条指令已经删掉了Nonce类型）返回资产数量（amount），即虚拟机中context的Amount。校验context的资产数量，主要有两种情况：1）如果第一个action对象是Issuance，则直接推送value.Amount; 2）如果第一个action对象是Spend，则推送SpentOutput.Source.Value.Amount |
+| OP_PROGRAM     | 0xc4         | 返回接收的program，即虚拟机中context的Code               |
+| OP_INDEX       | 0xc9         | 返回目标接收对象的索引位置，即虚拟机中context的DestPos      |
+| OP_ENTRYID     | 0xca         | 返回目标接收对象的交易entryID，即虚拟机中context的EntryID                             |
+| OP_OUTPUTID    | 0xcb         | 返回已花费UTXO生成的交易SpentOutputID，即虚拟机中context的SpentOutputID                             |
+| OP_BLOCKHEIGHT | 0xcd         | 返回当前块的高度height，即虚拟机中context的BlockHeight                                         |
 
 # 位操作码
 
 | 关键字         | 值（16进制） | 描述                                        |
 | -------------- | ------------ | ------------------------------------------- |
-| OP_INVERT      | 0x83         | 对堆栈中的输入进行位取反                    |
-| OP_AND         | 0x84         | 对输入的所有位进行布尔与运算                |
-| OP_OR          | 0x85         | 对输入的所有位进行布尔或运算                |
-| OP_XOR         | 0x86         | 对输入的所有位进行布尔异或运算              |
-| OP_EQUAL       | 0x87         | 如果输入的两个数相等，则返回 1 ，否则返回 0 |
-| OP_EQUALVERIFY | 0x88         | 与OP_EQUAL一样，之后运行OP_VERIFY           |
+| OP_INVERT      | 0x83         | 返回输入值按位取反的运算结果                    |
+| OP_AND         | 0x84         | 输入值按位逻辑与运算                |
+| OP_OR          | 0x85         | 输入值按位逻辑或运算                |
+| OP_XOR         | 0x86         | 输入值按位逻辑异或运算              |
+| OP_EQUAL       | 0x87         | 判断两个输入值是否相等，如果相等则返回true，否则返回false |
+| OP_EQUALVERIFY | 0x88         | 先执行OP_EQUAL操作，然后再执行OP_VERIFY操作，即两个输入值相等时，返回nil（VERIFY成功），否则VERIFY失败           |
 
 # 字符串处理操作码
 
 | 关键字         | 值（16进制） | 描述                                                         |
 | -------------- | ------------ | ------------------------------------------------------------ |
-| OP_CAT         | 0x7e         | 连接数据堆栈的两个字符串                                     |
-| OP_SUBSTR      | 0x7f         | 给定偏移量大小进行截取，返回字符串的一部分                   |
-| OP_LEFT        | 0x80         | 在一个字符串中保留左边指定长度的子串                         |
-| OP_RIGHT       | 0x81         | 在一个字符串中保留右边指定长度的子串                         |
-| OP_SIZE        | 0x82         | 把栈顶元素的字符串长度压入堆栈，无须弹出元素                 |
-| OP_CATPUSHDATA | 0x89         | 取输入的字符串取第二个子串进行pushdata，用于分段构建新的程序。如 "a""b" -> "pushdata(b)" |
+| OP_CAT         | 0x7e         | 返回连接两个字符串的结果，输入字符串的顺序为a、b，返回结果为 ab                                     |
+| OP_SUBSTR      | 0x7f         | 返回从指定偏移量开始截取固定长度的字符串子集，输入值的顺序为size、offset、str，返回结果为从str字符串的offset位置截取size大小的字符串子集。输入大小2，offset=c，str=abdcfghk，返回结果为fg                   |
+| OP_LEFT        | 0x80         | 返回截取字符串左边指定长度的子串，输入值的顺序为size、str，返回结果为截取str字符串左边size大小的字符串子集。输入size=3，str=hello，返回结果为hel                         |
+| OP_RIGHT       | 0x81         | 返回截取字符串右边指定长度的子串，输入值的顺序为size、str，返回结果为截取str字符串右边size大小的字符串子集。输入size=3，str=hello，返回结果为llo                         |
+| OP_SIZE        | 0x82         | 返回字符串的长度大小，即len(str)                 |
+| OP_CATPUSHDATA | 0x89         | 返回连接两个[]byte数据结果，输入数据的顺序为a、b，返回结果为 append(b, a) |
 
 # 堆栈控制操作码
 
@@ -106,19 +106,19 @@
 
 | 关键字            | 值（16进制） | 描述                                                         |
 | ----------------- | ------------ | ------------------------------------------------------------ |
-| OP_JUMP           | 0x63         | 后面跟一个四字节的无符号整数地址，将PC设置到该地址。如果没带地址则执行失败 |
-| OP_ JUMPIF        | 0x64         | 和OP_JUMP一样，带一个四字节的无符号整数地址。区别在于该操作从数据堆栈中取出一个boolean值，如果为true才把PC设置到该地址，如果为false则不进行任何操作 |
-| OP_VERIFY         | 0x69         | 校验数据堆栈的栈顶是否为false，则执行失败。否则删除栈顶元素  |
+| OP_JUMP           | 0x63         | 无条件跳转到堆栈的指定位置，将PC设置为栈顶的四字节小端存储的无符号整数地址。如果该值不存在则执行失败 |
+| OP_ JUMPIF        | 0x64         | 条件跳转到堆栈的指定位置，跟OP_JUMP的区别在于该操作从数据堆栈中取出一个boolean值，如果为true才把PC设置到该地址，如果为false则不进行任何操作 |
+| OP_VERIFY         | 0x69         | 校验数据堆栈的栈顶的结果，如果为true，则删除栈顶元素，并返回nil，否则执行失败  |
 | OP_FAIL           | 0x6a         | 无条件执行失败                                               |
-| OP_CHECKPREDICATE | 0xc0         | 如果VM的运行限制小于256，则立即执行失败                      |
+| OP_CHECKPREDICATE | 0xc0         | 调用子虚拟机执行对应的program，如果执行成功则返回true，否则返回false。如果VM的运行限制小于256，则立即执行失败                      |
 
 # 入栈操作
 
 | 关键字       | 值（16进制） | 描述                                 |
 | ------------ | ------------ | ------------------------------------ |
-| OP_PUSHDATA1 | 0x4c         | 下一个字节是要被压入堆栈的数据的长度 |
-| OP_PUSHDATA2 | 0x4d         | 下两个字节是要被压入堆栈的数据的长度 |
-| OP_PUSHDATA4 | 0x4e         | 下四个字节是要被压入堆栈的数据的长度 |
+| OP_PUSHDATA1 | 0x4c         | 将一个字节的数据压入堆栈 |
+| OP_PUSHDATA2 | 0x4d         | 将两个字节的数据压入堆栈 |
+| OP_PUSHDATA4 | 0x4e         | 将四个字节的数据压入堆栈 |
 | OP_1NEGATE   | 0x4f         | 数字 -1 被压入堆栈                   |
 | OP_NOP       | 0x61         | 无任何操作                           |
 
@@ -152,80 +152,82 @@
 
 每个操作码 0x00≤n≤0x4b  是n要作为单个VM字符串推送到数据堆栈的数据字节。因此操作码0x01后跟1个字节数据，0x09后可跟9个字节，依此类推，最高可达0x4b（75字节）。
 
+简单地说就是，将对应字节的数据压入堆栈，最小为1个字节（0x01），最大为75字节（0x4b）
+
 | 关键字     | 值（16进制） | 描述   |
 | ---------- | ------------ | ------ |
-| OP_DATA_1  | 0x01         | 数值1  |
-| OP_DATA_2  | 0x02         | 数值2  |
-| OP_DATA_3  | 0x03         | 数值3  |
-| OP_DATA_4  | 0x04         | 数值4  |
-| OP_DATA_5  | 0x05         | 数值5  |
-| OP_DATA_6  | 0x06         | 数值6  |
-| OP_DATA_7  | 0x07         | 数值7  |
-| OP_DATA_8  | 0x08         | 数值8  |
-| OP_DATA_9  | 0x09         | 数值9  |
-| OP_DATA_10 | 0x0a         | 数值10 |
-| OP_DATA_11 | 0x0b         | 数值11 |
-| OP_DATA_12 | 0x0c         | 数值12 |
-| OP_DATA_13 | 0x0d         | 数值13 |
-| OP_DATA_14 | 0x0e         | 数值14 |
-| OP_DATA_15 | 0x0f         | 数值15 |
-| OP_DATA_16 | 0x10         | 数值16 |
-| OP_DATA_17 | 0x11         | 数值17 |
-| OP_DATA_18 | 0x12         | 数值18 |
-| OP_DATA_19 | 0x13         | 数值19 |
-| OP_DATA_20 | 0x14         | 数值20 |
-| OP_DATA_21 | 0x15         | 数值21 |
-| OP_DATA_22 | 0x16         | 数值22 |
-| OP_DATA_23 | 0x17         | 数值23 |
-| OP_DATA_24 | 0x18         | 数值24 |
-| OP_DATA_25 | 0x19         | 数值25 |
-| OP_DATA_26 | 0x1a         | 数值26 |
-| OP_DATA_27 | 0x1b         | 数值27 |
-| OP_DATA_28 | 0x1c         | 数值28 |
-| OP_DATA_29 | 0x1d         | 数值29 |
-| OP_DATA_30 | 0x1e         | 数值30 |
-| OP_DATA_31 | 0x1f         | 数值31 |
-| OP_DATA_32 | 0x20         | 数值32 |
-| OP_DATA_33 | 0x21         | 数值33 |
-| OP_DATA_34 | 0x22         | 数值34 |
-| OP_DATA_35 | 0x23         | 数值35 |
-| OP_DATA_36 | 0x24         | 数值36 |
-| OP_DATA_37 | 0x25         | 数值37 |
-| OP_DATA_38 | 0x26         | 数值38 |
-| OP_DATA_39 | 0x27         | 数值39 |
-| OP_DATA_40 | 0x28         | 数值40 |
-| OP_DATA_41 | 0x29         | 数值41 |
-| OP_DATA_42 | 0x2a         | 数值42 |
-| OP_DATA_43 | 0x2b         | 数值43 |
-| OP_DATA_44 | 0x2c         | 数值44 |
-| OP_DATA_45 | 0x2d         | 数值45 |
-| OP_DATA_46 | 0x2e         | 数值46 |
-| OP_DATA_47 | 0x2f         | 数值47 |
-| OP_DATA_48 | 0x30         | 数值48 |
-| OP_DATA_49 | 0x31         | 数值49 |
-| OP_DATA_50 | 0x32         | 数值50 |
-| OP_DATA_51 | 0x33         | 数值51 |
-| OP_DATA_52 | 0x34         | 数值52 |
-| OP_DATA_53 | 0x35         | 数值53 |
-| OP_DATA_54 | 0x36         | 数值54 |
-| OP_DATA_55 | 0x37         | 数值55 |
-| OP_DATA_56 | 0x38         | 数值56 |
-| OP_DATA_57 | 0x39         | 数值57 |
-| OP_DATA_58 | 0x3a         | 数值58 |
-| OP_DATA_59 | 0x3b         | 数值59 |
-| OP_DATA_60 | 0x3c         | 数值60 |
-| OP_DATA_61 | 0x3d         | 数值61 |
-| OP_DATA_62 | 0x3e         | 数值62 |
-| OP_DATA_63 | 0x3f         | 数值63 |
-| OP_DATA_64 | 0x40         | 数值64 |
-| OP_DATA_65 | 0x41         | 数值65 |
-| OP_DATA_66 | 0x42         | 数值66 |
-| OP_DATA_67 | 0x43         | 数值67 |
-| OP_DATA_68 | 0x44         | 数值68 |
-| OP_DATA_69 | 0x45         | 数值69 |
-| OP_DATA_70 | 0x46         | 数值70 |
-| OP_DATA_71 | 0x47         | 数值71 |
-| OP_DATA_72 | 0x48         | 数值72 |
-| OP_DATA_73 | 0x49         | 数值73 |
-| OP_DATA_74 | 0x4a         | 数值74 |
-| OP_DATA_75 | 0x4b         | 数值75 |
+| OP_DATA_1  | 0x01         | 1个字节大小的数据 |
+| OP_DATA_2  | 0x02         | 2个字节大小的数据  |
+| OP_DATA_3  | 0x03         | 3个字节大小的数据  |
+| OP_DATA_4  | 0x04         | 4个字节大小的数据  |
+| OP_DATA_5  | 0x05         | 5个字节大小的数据  |
+| OP_DATA_6  | 0x06         | 6个字节大小的数据  |
+| OP_DATA_7  | 0x07         | 7个字节大小的数据  |
+| OP_DATA_8  | 0x08         | 8个字节大小的数据  |
+| OP_DATA_9  | 0x09         | 9个字节大小的数据  |
+| OP_DATA_10 | 0x0a         | 10个字节大小的数据 |
+| OP_DATA_11 | 0x0b         | 11个字节大小的数据 |
+| OP_DATA_12 | 0x0c         | 12个字节大小的数据 |
+| OP_DATA_13 | 0x0d         | 13个字节大小的数据 |
+| OP_DATA_14 | 0x0e         | 14个字节大小的数据 |
+| OP_DATA_15 | 0x0f         | 15个字节大小的数据 |
+| OP_DATA_16 | 0x10         | 16个字节大小的数据 |
+| OP_DATA_17 | 0x11         | 17个字节大小的数据 |
+| OP_DATA_18 | 0x12         | 18个字节大小的数据 |
+| OP_DATA_19 | 0x13         | 19个字节大小的数据 |
+| OP_DATA_20 | 0x14         | 20个字节大小的数据 |
+| OP_DATA_21 | 0x15         | 21个字节大小的数据 |
+| OP_DATA_22 | 0x16         | 22个字节大小的数据 |
+| OP_DATA_23 | 0x17         | 23个字节大小的数据 |
+| OP_DATA_24 | 0x18         | 24个字节大小的数据 |
+| OP_DATA_25 | 0x19         | 25个字节大小的数据 |
+| OP_DATA_26 | 0x1a         | 26个字节大小的数据 |
+| OP_DATA_27 | 0x1b         | 27个字节大小的数据 |
+| OP_DATA_28 | 0x1c         | 28个字节大小的数据 |
+| OP_DATA_29 | 0x1d         | 29个字节大小的数据 |
+| OP_DATA_30 | 0x1e         | 30个字节大小的数据 |
+| OP_DATA_31 | 0x1f         | 31个字节大小的数据 |
+| OP_DATA_32 | 0x20         | 32个字节大小的数据 |
+| OP_DATA_33 | 0x21         | 33个字节大小的数据 |
+| OP_DATA_34 | 0x22         | 34个字节大小的数据 |
+| OP_DATA_35 | 0x23         | 35个字节大小的数据 |
+| OP_DATA_36 | 0x24         | 36个字节大小的数据 |
+| OP_DATA_37 | 0x25         | 37个字节大小的数据 |
+| OP_DATA_38 | 0x26         | 38个字节大小的数据 |
+| OP_DATA_39 | 0x27         | 39个字节大小的数据 |
+| OP_DATA_40 | 0x28         | 40个字节大小的数据 |
+| OP_DATA_41 | 0x29         | 41个字节大小的数据 |
+| OP_DATA_42 | 0x2a         | 42个字节大小的数据 |
+| OP_DATA_43 | 0x2b         | 43个字节大小的数据 |
+| OP_DATA_44 | 0x2c         | 44个字节大小的数据 |
+| OP_DATA_45 | 0x2d         | 45个字节大小的数据 |
+| OP_DATA_46 | 0x2e         | 46个字节大小的数据 |
+| OP_DATA_47 | 0x2f         | 47个字节大小的数据 |
+| OP_DATA_48 | 0x30         | 48个字节大小的数据 |
+| OP_DATA_49 | 0x31         | 49个字节大小的数据 |
+| OP_DATA_50 | 0x32         | 50个字节大小的数据 |
+| OP_DATA_51 | 0x33         | 51个字节大小的数据 |
+| OP_DATA_52 | 0x34         | 52个字节大小的数据 |
+| OP_DATA_53 | 0x35         | 53个字节大小的数据 |
+| OP_DATA_54 | 0x36         | 54个字节大小的数据 |
+| OP_DATA_55 | 0x37         | 55个字节大小的数据 |
+| OP_DATA_56 | 0x38         | 56个字节大小的数据 |
+| OP_DATA_57 | 0x39         | 57个字节大小的数据 |
+| OP_DATA_58 | 0x3a         | 58个字节大小的数据 |
+| OP_DATA_59 | 0x3b         | 59个字节大小的数据 |
+| OP_DATA_60 | 0x3c         | 60个字节大小的数据 |
+| OP_DATA_61 | 0x3d         | 61个字节大小的数据 |
+| OP_DATA_62 | 0x3e         | 62个字节大小的数据 |
+| OP_DATA_63 | 0x3f         | 63个字节大小的数据 |
+| OP_DATA_64 | 0x40         | 64个字节大小的数据 |
+| OP_DATA_65 | 0x41         | 65个字节大小的数据 |
+| OP_DATA_66 | 0x42         | 66个字节大小的数据 |
+| OP_DATA_67 | 0x43         | 67个字节大小的数据 |
+| OP_DATA_68 | 0x44         | 68个字节大小的数据 |
+| OP_DATA_69 | 0x45         | 69个字节大小的数据 |
+| OP_DATA_70 | 0x46         | 70个字节大小的数据 |
+| OP_DATA_71 | 0x47         | 71个字节大小的数据 |
+| OP_DATA_72 | 0x48         | 72个字节大小的数据 |
+| OP_DATA_73 | 0x49         | 73个字节大小的数据 |
+| OP_DATA_74 | 0x4a         | 74个字节大小的数据 |
+| OP_DATA_75 | 0x4b         | 75个字节大小的数据 |
