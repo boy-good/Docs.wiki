@@ -12,23 +12,23 @@
 | OP_0NOTEQUAL          | 0x92           | 判断输入值是否不为0，如果不为0则返回true，否则返回false                    |
 | OP_ADD                | 0x93           | 输出输入两项之和                             |
 | OP_SUB                | 0x94           | 输出输入（第二项减去第一项）之差             |
-| OP_MUL                | 0x95           | 禁用（输出输入两项的积）                     |
-| OP_DIV                | 0x96           | 禁用（输出用第二项除以第一项的倍数）         |
-| OP_MOD                | 0x97           | 禁用（输出用第二项除以第一项得到的余数）     |
+| OP_MUL                | 0x95           | 输出输入两项的积                     |
+| OP_DIV                | 0x96           | 输出用第二项除以第一项的倍数         |
+| OP_MOD                | 0x97           | 输出用第二项除以第一项得到的余数     |
 | OP_LSHIFT             | 0x98           | 返回左移位结果，表示y向左移动x位，即 y << uint(x)，其中第一个输入值表示移位系数x，第二个输入值表示操作数y|
 | OP_RSHIFT             | 0x99           |返回右移位结果，表示y向右移动x位，即 y >> uint(x)，其中第一个输入值表示移位系数x，第二个输入值表示操作数y |
-| OP_BOOLAND            | 0x9a           | 两项都不会为0，输出1，否则输出0              |
-| OP_BOOLOR             | 0x9b           | 两项有一个不为0，输出1，否则输出0            |
-| OP_NUMEQUAL           | 0x9c           | 两项相等则输出1，否则输出为0                 |
-| OP_NUMEQUALVERIFY     | 0x9d           | 和 NUMEQUAL 相同，如结果为0运行OP_VERIFY     |
+| OP_BOOLAND            | 0x9a           | 布尔类型逻辑与操作，即两个输入值都为非零时返回true，否则返回false              |
+| OP_BOOLOR             | 0x9b           | 布尔类型逻辑或操作，即两个输入值至少有一个为非零时返回true，否则返回false            |
+| OP_NUMEQUAL           | 0x9c           | 判断两个整型输入值是否相等，如果相等则返回true，否则返回false                |
+| OP_NUMEQUALVERIFY     | 0x9d           | 先执行OP_NUMEQUAL操作，然后再执行OP_VERIFY操作，即两个整型输入值相等时，返回nil（VERIFY成功），否则VERIFY失败     |
 | OP_NUMNOTEQUAL        | 0x9e           | 如果栈顶两项不是相等数的话，则输出1          |
-| OP_LESSTHAN           | 0x9f           | 如果第二项小于栈顶项，则输出1                |
-| OP_GREATERTHAN        | 0xa0           | 如果第二项大于栈顶项，则输出1                |
-| OP_LESSTHANOREQUAL    | 0xa1           | 如果第二项小于或等于第一项，则输出1          |
-| OP_GREATERTHANOREQUAL | 0xa2           | 如果第二项大于或等于第一项，则输出1          |
+| OP_LESSTHAN           | 0x9f           | 两个输入值的顺序为x、y，如果 y<x 则返回true，否则返回false                |
+| OP_GREATERTHAN        | 0xa0           | 两个输入值的顺序为x、y，如果 y>x 则返回true，否则返回false                |
+| OP_LESSTHANOREQUAL    | 0xa1           | 两个输入值的顺序为x、y，如果 y<=x 则返回true，否则返回false          |
+| OP_GREATERTHANOREQUAL | 0xa2           | 两个输入值的顺序为x、y，如果 y>=x 则返回true，否则返回false          |
 | OP_MIN                | 0xa3           | 输出栈顶两项中较小的一项                     |
 | OP_MAX                | 0xa4           | 输出栈顶两项中较大的一项                     |
-| OP_WITHIN             | 0xa5           | 如果第三项的数值介于前两项之间，则输出1      |
+| OP_WITHIN             | 0xa5           | 三个输入值的顺序为x、y、z，如果 y <= z <= x 则返回true，否则返回fale      |
 
 # 加密和散列操作码
 
